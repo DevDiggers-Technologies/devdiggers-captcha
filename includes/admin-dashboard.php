@@ -308,7 +308,18 @@ if ( ! class_exists( 'DDWCAC_Admin_Dashboard' ) ) {
 			if ( isset( $providers[ $tab ] ) ) {
 				$config                 = $this->ddwcac_configuration;
 				$config['captcha_type'] = $providers[ $tab ];
-				ddwcac_register_front_scripts( $config );
+				ddwcac_register_front_handles( $config );
+				// The live preview on this tab draws the provider's widget.
+				wp_enqueue_style( 'ddwcac-front-style' );
+				wp_enqueue_script( 'ddwcac-front-script' );
+				$handles = [
+					'google'     => 'google-recaptcha',
+					'cloudflare' => 'cloudflare-captcha',
+					'h'          => 'hcaptcha',
+				];
+				if ( isset( $handles[ $config['captcha_type'] ] ) ) {
+					wp_enqueue_script( $handles[ $config['captcha_type'] ] );
+				}
 			}
 		}
 

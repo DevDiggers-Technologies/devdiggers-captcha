@@ -64,12 +64,21 @@ if ( ! class_exists( 'DDWCAC_Front_Functions' ) ) {
 		}
 
 		/**
-		 * Front scripts enqueue function
+		 * Register the front scripts. They load only where a CAPTCHA is drawn.
 		 *
 		 * @return void
 		 */
 		public function ddwcac_front_scripts() {
 			ddwcac_register_front_scripts( $this->ddwcac_configuration );
+		}
+
+		/**
+		 * The Checkout block page: register the scripts with the markup the block script inserts.
+		 *
+		 * @return void
+		 */
+		public function ddwcac_block_checkout_scripts() {
+			ddwcac_register_front_scripts( $this->ddwcac_configuration, true );
 		}
 
 		/**

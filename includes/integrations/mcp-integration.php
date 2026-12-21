@@ -19,7 +19,6 @@ namespace DDWCAdvancedCAPTCHA\Includes\Integrations;
 use DDWCAdvancedCAPTCHA\Helper\Dashboard\DDWCAC_Dashboard_Helper;
 use DDWCAdvancedCAPTCHA\Helper\Integrations\DDWCAC_Integrations_Helper;
 use DDWCAdvancedCAPTCHA\Helper\Logs\DDWCAC_Logs_Helper;
-use DDWCAdvancedCAPTCHA\Includes\Admin\DDWCAC_Admin_Functions;
 
 defined( 'ABSPATH' ) || exit();
 
@@ -146,7 +145,12 @@ if ( ! class_exists( 'DDWCAC_MCP_Integration' ) ) {
 					continue;
 				}
 
-				$readonly = ! empty( $args['readonly'] );
+				// Read-only by design: AI clients can read status, reports and logs but never change the site.
+				if ( empty( $args['readonly'] ) ) {
+					continue;
+				}
+
+				$readonly = true;
 
 				wp_register_ability(
 					$name,
@@ -190,15 +194,6 @@ if ( ! class_exists( 'DDWCAC_MCP_Integration' ) ) {
 		}
 
 		/**
-		 * Who may change the IP lists: they apply to every form on the site, wp-login included, so administrators only.
-		 *
-		 * @return bool
-		 */
-		public function ddwcac_can_write() {
-			return $this->ddwcac_can_read() && current_user_can( 'manage_options' );
-		}
-
-		/**
 		 * Ability definitions.
 		 *
 		 * @return array
@@ -208,7 +203,6 @@ if ( ! class_exists( 'DDWCAC_MCP_Integration' ) ) {
 				'type'    => 'string',
 				'pattern' => '^\d{4}-\d{2}-\d{2}$',
 			];
-			$lists  = array_keys( static::IP_LISTS );
 			$status = array_merge( [ 'any', 'stopped' ], DDWCAC_Logs_Helper::STATUSES );
 
 			$abilities = [
@@ -332,44 +326,6 @@ if ( ! class_exists( 'DDWCAC_MCP_Integration' ) ) {
 					'callback'    => [ $this, 'ddwcac_prompt_security_review' ],
 				],
 			];
-
-			// The hub keeps write tools off until the owner turns them on; without the hub there is no switch, so no write tool.
-			if ( class_exists( 'DDFW_MCP' ) ) {
-				$abilities['update-ip-list'] = [
-					'label'       => __( 'Update an IP list', 'devdiggers-captcha' ),
-					'description' => __( 'Add IPs to, or remove them from, an IP list on the Firewall screen, like its Trust IP / Untrust links. Trusted IPs never see a CAPTCHA on any form. Accepts exact IPv4 / IPv6 addresses, IPv4 wildcards (192.168.1.*) and CIDR ranges; anything else is refused. Returns the list after the change.', 'devdiggers-captcha' ),
-					'readonly'    => false,
-					'input'       => $this->ddwcac_input_schema(
-						[
-							'list'   => [
-								'type' => 'string',
-								'enum' => $lists,
-							],
-							'action' => [
-								'type' => 'string',
-								'enum' => [ 'add', 'remove' ],
-							],
-							'ips'    => [
-								'type'        => 'array',
-								'items'       => [ 'type' => 'string' ],
-								'minItems'    => 1,
-								'maxItems'    => 50,
-								'description' => __( 'IPs, wildcards or CIDR ranges.', 'devdiggers-captcha' ),
-							],
-						],
-						[ 'list', 'action', 'ips' ]
-					),
-					'output'      => $this->ddwcac_object_schema(
-						[
-							'list'    => 'string',
-							'changed' => 'array',
-							'rules'   => 'array',
-						]
-					),
-					'callback'    => [ $this, 'ddwcac_update_ip_list' ],
-					'permission'  => [ $this, 'ddwcac_can_write' ],
-				];
-			}
 
 			/**
 			 * DevDiggers CAPTCHA abilities for AI assistants (MCP). Add, change or remove one; names get the "captcha/" prefix.
@@ -815,53 +771,6 @@ if ( ! class_exists( 'DDWCAC_MCP_Integration' ) ) {
 				'settings'   => $settings,
 				'keys_saved' => $keys_saved,
 				'url'        => ddwcac_get_dashboard_url( [ 'menu' => 'configuration' ] ),
-			];
-		}
-
-		/**
-		 * Add IPs to, or remove them from, an IP list.
-		 *
-		 * @param array $input Input.
-		 * @return array|\WP_Error
-		 */
-		public function ddwcac_update_ip_list( $input = [] ) {
-			$input  = (array) $input;
-			$list   = isset( $input['list'] ) ? (string) $input['list'] : '';
-			$action = isset( $input['action'] ) ? (string) $input['action'] : '';
-
-			if ( ! isset( static::IP_LISTS[ $list ] ) || ! in_array( $action, [ 'add', 'remove' ], true ) ) {
-				return new \WP_Error( 'ddwcac_invalid_list', __( 'Give "list" (one of the lists in captcha-firewall-status) and "action" (add or remove).', 'devdiggers-captcha' ), [ 'status' => 400 ] );
-			}
-
-			$raw   = implode( "\n", array_map( 'strval', (array) ( isset( $input['ips'] ) ? $input['ips'] : [] ) ) );
-			$valid = preg_split( '/\s+/', ( new DDWCAC_Admin_Functions( $this->ddwcac_configuration ) )->ddwcac_sanitize_ip_rules( $raw ), -1, PREG_SPLIT_NO_EMPTY );
-
-			if ( ! $valid ) {
-				return new \WP_Error( 'ddwcac_invalid_ip', __( 'No valid IP given. Use exact IPv4 / IPv6 addresses, IPv4 wildcards (192.168.1.*) or CIDR ranges (10.0.0.0/8).', 'devdiggers-captcha' ), [ 'status' => 400 ] );
-			}
-
-			// Same storage and merge as the Firewall and Logs screens.
-			$key     = static::IP_LISTS[ $list ];
-			$rules   = $this->ddwcac_rules( $key );
-			$after   = 'add' === $action ? array_values( array_unique( array_merge( $rules, $valid ) ) ) : array_values( array_diff( $rules, $valid ) );
-			$changed = 'add' === $action ? array_values( array_diff( $after, $rules ) ) : array_values( array_diff( $rules, $after ) );
-
-			update_option( '_ddwcac_' . $key, implode( "\n", $after ) );
-
-			if ( $changed && function_exists( 'wc_get_logger' ) ) {
-				// AI made changes leave a trail under WooCommerce > Status > Logs, next to the hub's activity log.
-				wc_get_logger()->info(
-					sprintf( 'IP list "%1$s": %2$s %3$s by user #%4$d through MCP.', $list, 'add' === $action ? 'added' : 'removed', implode( ', ', $changed ), get_current_user_id() ),
-					[ 'source' => 'ddwcac-mcp' ]
-				);
-			}
-
-			return [
-				'list'    => $list,
-				'action'  => $action,
-				'changed' => $changed,
-				'ignored' => array_values( array_diff( array_map( 'trim', preg_split( '/[\s,]+/', $raw, -1, PREG_SPLIT_NO_EMPTY ) ), $changed ) ),
-				'rules'   => $after,
 			];
 		}
 
