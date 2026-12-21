@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit();
 
 if ( ! class_exists( 'DDFW_MCP_Log' ) && interface_exists( '\WP\MCP\Infrastructure\Observability\Contracts\McpObservabilityHandlerInterface' ) ) {
 	/**
-	 * Records connections, tool calls and prompt requests. Never the arguments' values.
+	 * Records connections, tool calls and prompt requests: names and error codes only, never argument values or
+	 * error messages, which can repeat what was submitted.
 	 */
 	class DDFW_MCP_Log implements \WP\MCP\Infrastructure\Observability\Contracts\McpObservabilityHandlerInterface {
 		/**
@@ -42,9 +43,6 @@ if ( ! class_exists( 'DDFW_MCP_Log' ) && interface_exists( '\WP\MCP\Infrastructu
 			// The client sends these: capped, so a client can not grow the log option without bound.
 			$keys   = isset( $params['arguments_keys'] ) ? array_slice( (array) $params['arguments_keys'], 0, 20 ) : [];
 			$failed = ( isset( $tags['status'] ) && 'error' === $tags['status'] ) || ! empty( $tags['failure_reason'] );
-			$error  = $failed ? $hub->last_error : '';
-
-			$hub->last_error = '';
 
 			$hub->add_log(
 				[
@@ -65,8 +63,6 @@ if ( ! class_exists( 'DDFW_MCP_Log' ) && interface_exists( '\WP\MCP\Infrastructu
 					'ok'        => ! $failed,
 					'reason'    => $text( isset( $tags['failure_reason'] ) ? $tags['failure_reason'] : ( isset( $tags['error_code'] ) ? $tags['error_code'] : '' ), 40 ),
 					'code'      => $text( isset( $tags['error_code'] ) ? $tags['error_code'] : '', 60 ),
-					// What the tool said went wrong, as the assistant saw it, with email addresses blanked out.
-					'error'     => $text( preg_replace( '/[^\s@<>"\']+@[^\s@<>"\']+/', '[email]', (string) $error ), 200 ),
 					'ms'        => null === $duration_ms ? 0 : (int) round( $duration_ms ),
 				]
 			);

@@ -87,7 +87,8 @@ if ( ! class_exists( 'DDWCAC_Integrations_Functions' ) ) {
 			$raw = [];
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Fluent Forms verifies its own nonce; this only reads the CAPTCHA fields.
 			if ( isset( $_POST['data'] ) && is_string( $_POST['data'] ) ) {
-				wp_parse_str( wp_unslash( $_POST['data'] ), $raw ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Each field is sanitized by the verifier.
+				wp_parse_str( wp_unslash( $_POST['data'] ), $raw ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- Sanitized on the next line.
+				$raw = map_deep( $raw, 'sanitize_text_field' );
 			}
 
 			$response = $this->ddwcac_check( 'fluentform', $raw + (array) $form_data );

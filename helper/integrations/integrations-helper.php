@@ -91,7 +91,7 @@ if ( ! class_exists( 'DDWCAC_Integrations_Helper' ) ) {
 				'wpcf7'       => [
 					'name'        => 'Contact Form 7',
 					'group'       => 'forms',
-					'description' => __( 'Adds an DevDiggers CAPTCHA button to the form editor. Insert the [ddwcac_captcha] tag where the widget should appear.', 'devdiggers-captcha' ),
+					'description' => __( 'Adds a DevDiggers CAPTCHA button to the form editor. Insert the [ddwcac_captcha] tag where the widget should appear.', 'devdiggers-captcha' ),
 					'detected'    => defined( 'WPCF7_VERSION' ),
 					'type'        => 'toggle',
 					'option'      => 'wpcf7_captcha_enabled',

@@ -69,7 +69,7 @@ Every form on the store, classic and block based.
 
 === Contact form plugins ===
 
-* **Contact Form 7**: an DevDiggers CAPTCHA button in the form editor adds the `[ddwcac_captcha]` tag
+* **Contact Form 7**: a DevDiggers CAPTCHA button in the form editor adds the `[ddwcac_captcha]` tag
 * **WPForms**: every form, above the submit button
 * **Fluent Forms**: every form, including multi step ones
 * Any custom form: place `[ddwcac_captcha]` in it and verify the submission with `ddwcac_check_captcha_response()`
@@ -99,7 +99,7 @@ See what the plugin is doing for you.
 
 * Ask Claude, ChatGPT, Cursor, VS Code or any MCP client about your protection in plain words: "Is my checkout protected?", "How many bots did we stop this week?", "Which IPs keep attacking the login?"
 * Tools for protection status (provider and every protected form), a security report with the dashboard numbers, the verification log, the firewall (trusted IPs and repeat offenders) and a settings summary, plus a Weekly security review prompt
-* Optional: let the assistant add or remove trusted IPs. It stays off until you switch it on, and only administrators can use it
+* Read only: the assistant can look at status, reports and logs, but it can never change your settings, IP lists or logs
 * Secret keys are never shared with the assistant
 * Managed in DevDiggers Plugins > AI & MCP. Needs WordPress 6.9+ and the MCP Adapter (WooCommerce 10.3+ bundles it)
 
@@ -298,7 +298,7 @@ Two third party libraries used by the admin screens ship unmodified under the MI
 * New: Verification log with search, filters and one click Trust IP, cleaned up automatically after the number of days you choose.
 * New: Trusted user roles, trusted IP list (single IPs, wildcards and ranges) and visitor IP detection behind Cloudflare and proxies.
 * New: Forms keep working during a provider outage, and a hosted provider without keys stays off so you cannot lock yourself out.
-* New: AI assistants (MCP): ask Claude, ChatGPT, Cursor, VS Code or any MCP client whether your forms are protected, how many bots were stopped and how the plugin is set up. Secret keys are never shared, and the tool that changes trusted IPs stays off until you allow it.
+* New: AI assistants (MCP): ask Claude, ChatGPT, Cursor, VS Code or any MCP client whether your forms are protected, how many bots were stopped and how the plugin is set up. The tools are read only, and secret keys are never shared.
 * New: Setup wizard, suggested privacy policy text, HPOS and Cart and Checkout blocks compatibility.
 
 == Upgrade Notice ==

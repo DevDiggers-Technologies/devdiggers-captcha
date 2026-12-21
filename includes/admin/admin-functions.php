@@ -344,7 +344,7 @@ if ( ! class_exists( 'DDWCAC_Admin_Functions' ) ) {
 			$action = isset( $_GET['action'] ) && '-1' !== $_GET['action'] ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ( isset( $_GET['action2'] ) ? sanitize_key( wp_unslash( $_GET['action2'] ) ) : '' );
 			// phpcs:enable
 
-			if ( DDWCAC_DASHBOARD_PAGE !== $page || 'delete' !== $action || empty( $_GET['log'] ) ) {
+			if ( DDWCAC_DASHBOARD_PAGE !== $page || 'delete' !== $action || ! isset( $_GET['log'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing check only.
 				return;
 			}
 

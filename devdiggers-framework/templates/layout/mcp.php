@@ -489,12 +489,10 @@ $copy_button = function ( $attribute, $value ) use ( $svg_small, $copy_icon, $sv
 								$log_action = 'initialize' === $entry['method'] ? esc_html__( 'Connected', 'devdiggers-captcha' ) : ( isset( $labels[ $entry['name'] ] ) ? $labels[ $entry['name'] ] : $entry['name'] );
 								// A known tool the server did not list was switched off at the time.
 								$log_reason = 'not_found' === $entry['reason'] && isset( $labels[ $entry['name'] ] ) ? esc_html__( 'Switched off', 'devdiggers-captcha' ) : ( isset( $reasons[ $entry['reason'] ] ) ? $reasons[ $entry['reason'] ] : esc_html__( 'Error', 'devdiggers-captcha' ) );
-								$log_error  = $entry['error'];
 
 								// Input the tool's schema refused: the assistant sent a wrong or missing value.
 								if ( 'ability_invalid_input' === $entry['code'] ) {
 									$log_reason = esc_html__( 'Wrong input', 'devdiggers-captcha' );
-									$log_error  = preg_match( '/Reason:\s*(.+)$/s', $log_error, $match ) ? $match[1] : $log_error;
 								}
 
 								$log_plugin = isset( $hub_plugins[ $entry['plugin'] ] ) ? $hub_plugins[ $entry['plugin'] ]['name'] : $entry['plugin'];
@@ -526,9 +524,6 @@ $copy_button = function ( $attribute, $value ) use ( $svg_small, $copy_icon, $sv
 									<td>
 										<span class="ddfw-mcp-badge <?php echo $entry['ok'] ? 'is-on' : 'is-error'; ?>"><?php echo esc_html( $entry['ok'] ? __( 'OK', 'devdiggers-captcha' ) : $log_reason ); ?></span>
 										<span class="ddfw-mcp-muted"><?php echo esc_html( $entry['ms'] . ' ms' ); ?></span>
-										<?php if ( ! $entry['ok'] && $log_error ) : ?>
-											<span class="ddfw-mcp-log-error"><?php echo esc_html( $log_error ); ?></span>
-										<?php endif; ?>
 									</td>
 								</tr>
 							<?php endforeach; ?>

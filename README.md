@@ -39,9 +39,9 @@ Spam protection for WordPress and WooCommerce forms: a no-keys built-in CAPTCHA,
 Ask Claude, ChatGPT, Cursor, VS Code or any MCP client about your protection in plain words: "Is my checkout protected?", "How many bots did we stop this week?", "Which IPs keep attacking the login?"
 
 * Tools for protection status (provider and every protected form), a security report with the dashboard numbers, the verification log, the firewall (trusted IPs and repeat offenders) and a settings summary, plus a Weekly security review prompt
-* Optional: add or remove trusted IPs, off until the owner switches it on, administrators only, logged under WooCommerce > Status > Logs when WooCommerce is active
+* Read only: every tool reads status, reports and logs; none can change settings, IP lists or logs
 * Secret keys are never returned
-* Managed in DevDiggers Plugins > AI & MCP: one MCP server for every DevDiggers plugin, an on / off switch per plugin and per write tool, a Try panel and an activity log
+* Managed in DevDiggers Plugins > AI & MCP: one MCP server for every DevDiggers plugin, an on / off switch per plugin, a Try panel and an activity log
 * Needs WordPress 6.9+ (Abilities API) and the MCP Adapter (WooCommerce 10.3+ bundles it)
 
 ## Pro
@@ -72,7 +72,7 @@ if ( ! $result['success'] ) {
 | `ddwcac_modify_admin_menu_capability` | filter | Capability for the admin screens |
 | `ddwcac_loaded` | action | Plugin loaded |
 
-MCP abilities live in `includes/integrations/mcp-integration.php` under the `captcha/` namespace. Add, change or remove one with the `ddwcac_mcp_abilities` filter.
+MCP abilities live in `includes/integrations/mcp-integration.php` under the `captcha/` namespace. Add, change or remove one with the `ddwcac_mcp_abilities` filter. Only read-only abilities are registered.
 
 Options are stored as `_ddwcac_<key>`; logs live in `{prefix}ddwcac_logs`.
 
@@ -105,5 +105,5 @@ php bin/test-free-boundary.php
 * Verification log with search, filters and one click Trust IP, cleaned up automatically after the number of days you choose.
 * Trusted user roles, trusted IP list (single IPs, wildcards and ranges) and visitor IP detection behind Cloudflare and proxies.
 * Forms keep working during a provider outage, and a hosted provider without keys stays off so you cannot lock yourself out.
-* AI assistants (MCP): ask Claude, ChatGPT, Cursor, VS Code or any MCP client whether your forms are protected, how many bots were stopped and how the plugin is set up. The trusted IP tool stays off until you allow changes.
+* AI assistants (MCP): ask Claude, ChatGPT, Cursor, VS Code or any MCP client whether your forms are protected, how many bots were stopped and how the plugin is set up. The tools are read only.
 * Setup wizard, suggested privacy policy text, HPOS and Cart and Checkout blocks compatibility.

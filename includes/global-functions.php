@@ -211,6 +211,9 @@ if ( ! function_exists( 'ddwcac_get_captcha_field' ) ) {
 		$type   = $type ? $type : $config['captcha_type'];
 		$html   = ddwcac_get_honeypot_field();
 
+		// The plugin and provider scripts load only on pages that draw a CAPTCHA, never site-wide.
+		ddwcac_enqueue_front_assets( $type );
+
 		// Smart mode: a visitor with no failures behind them only gets the invisible checks.
 		if ( 'builtin' === $type ) {
 			// The -15px pull only widens third-party widgets to fit wp-login; the built-in field fits as is.
@@ -219,16 +222,6 @@ if ( ! function_exists( 'ddwcac_get_captcha_field' ) ) {
 
 		if ( ! ddwcac_is_provider_ready( $type, $config ) ) {
 			return $html;
-		}
-
-		$handles = [
-			'google'     => 'google-recaptcha',
-			'cloudflare' => 'cloudflare-captcha',
-			'h'          => 'hcaptcha',
-		];
-
-		if ( isset( $handles[ $type ] ) ) {
-			wp_enqueue_script( $handles[ $type ] );
 		}
 
 		ob_start();
@@ -441,17 +434,39 @@ if ( ! function_exists( 'ddwcac_get_language' ) ) {
 
 if ( ! function_exists( 'ddwcac_register_front_scripts' ) ) {
 	/**
-	 * Register the plugin script and the provider script for a configuration.
+	 * Register the plugin script and the provider script for a configuration. Registering loads
+	 * nothing: ddwcac_get_captcha_field() enqueues them on the pages that draw a CAPTCHA.
 	 *
-	 * @param array $config Configuration (the admin preview passes a provider override).
+	 * @param array $config         Configuration (the admin preview passes a provider override).
+	 * @param bool  $block_checkout The Checkout block page: add the field markup its script inserts.
 	 * @return void
 	 */
-	function ddwcac_register_front_scripts( $config ) {
+	function ddwcac_register_front_scripts( $config, $block_checkout = false ) {
+		$type = $config['captcha_type'];
+
+		if ( ! wp_script_is( 'ddwcac-front-script', 'registered' ) ) {
+			ddwcac_register_front_handles( $config );
+		}
+
+		if ( $block_checkout ) {
+			// The Checkout block renders in the browser, so its script inserts this markup. Drawing it enqueues the scripts.
+			wp_add_inline_script( 'ddwcac-front-script', 'ddwcacFrontObject.captcha_html = ' . wp_json_encode( ddwcac_get_captcha_field( '', $type ) ) . ';', 'before' );
+		}
+	}
+}
+
+if ( ! function_exists( 'ddwcac_register_front_handles' ) ) {
+	/**
+	 * Register the front style, the plugin script with its settings and the provider script.
+	 *
+	 * @param array $config Configuration.
+	 * @return void
+	 */
+	function ddwcac_register_front_handles( $config ) {
 		$locale = ddwcac_get_language();
 		$type   = $config['captcha_type'];
 
 		wp_register_style( 'ddwcac-front-style', DDWCAC_PLUGIN_URL . 'assets/css/front.css', [], filemtime( DDWCAC_PLUGIN_FILE . 'assets/css/front.css' ) );
-		wp_enqueue_style( 'ddwcac-front-style' );
 		wp_register_script( 'ddwcac-front-script', DDWCAC_PLUGIN_URL . 'assets/js/front.js', [ 'jquery' ], filemtime( DDWCAC_PLUGIN_FILE . 'assets/js/front.js' ), true );
 
 		// phpcs:disable WordPress.WP.EnqueuedResourceParameters.MissingVersion, PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent -- The CAPTCHA provider's own widget script (a service the site owner chose and configured), which cannot be bundled. Disclosed in readme.txt. A version query would break its cache.
@@ -509,12 +524,39 @@ if ( ! function_exists( 'ddwcac_register_front_scripts' ) ) {
 			[
 				// Only what the widgets need: secrets and security rules never reach the browser.
 				'ddwcac_configuration' => array_intersect_key( $config, array_flip( $public_keys ) ) + [ 'language' => $locale ],
-				'captcha_html'         => ddwcac_get_captcha_field( '', $type ),
 				'ajaxUrl'              => admin_url( 'admin-ajax.php' ),
 			]
 		);
+	}
+}
 
+if ( ! function_exists( 'ddwcac_enqueue_front_assets' ) ) {
+	/**
+	 * Enqueue the plugin style and script, plus the provider script when a hosted provider is drawn.
+	 *
+	 * @param string $type Provider being drawn.
+	 * @return void
+	 */
+	function ddwcac_enqueue_front_assets( $type ) {
+		global $ddwcac_configuration;
+
+		if ( ! wp_script_is( 'ddwcac-front-script', 'registered' ) ) {
+			ddwcac_register_front_handles( $ddwcac_configuration );
+		}
+
+		wp_enqueue_style( 'ddwcac-front-style' );
 		wp_enqueue_script( 'ddwcac-front-script' );
+
+		$handles = [
+			'google'     => 'google-recaptcha',
+			'cloudflare' => 'cloudflare-captcha',
+			'h'          => 'hcaptcha',
+		];
+
+		// A provider without keys draws no widget, so its script stays off too.
+		if ( isset( $handles[ $type ] ) && ddwcac_is_provider_ready( $type, $ddwcac_configuration ) ) {
+			wp_enqueue_script( $handles[ $type ] );
+		}
 	}
 }
 

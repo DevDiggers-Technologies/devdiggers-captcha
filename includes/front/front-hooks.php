@@ -81,7 +81,7 @@ if ( ! class_exists( 'DDWCAC_Front_Hooks' ) ) {
 				$position = $ddwcac_configuration['woocommerce_checkout_form_position'];
 				add_action( self::CHECKOUT_POSITIONS[ $position ] ?? self::CHECKOUT_POSITIONS['before_place_order'], [ $this, 'ddwcac_display_captcha_field_on_woocommerce_form' ] );
 				add_action( 'woocommerce_checkout_process', [ $this, 'ddwcac_checkout_check' ], 99 );
-				add_action( 'woocommerce_blocks_enqueue_checkout_block_scripts_before', [ $this, 'ddwcac_front_scripts' ] );
+				add_action( 'woocommerce_blocks_enqueue_checkout_block_scripts_before', [ $this, 'ddwcac_block_checkout_scripts' ] );
 			}
 
 			// The Store API request runs before is_user_logged_in() is meaningful for the check above, so it decides itself.
