@@ -25,7 +25,7 @@ Everything is set up from one dashboard. A short setup wizard picks the provider
 
 = Quick links =
 
-* [Live Demo](https://demo.devdiggers.com/woocommerce-advanced-captcha-free/)
+* [Live Demo](https://demo.devdiggers.com/advanced-captcha-free/)
 * [Documentation](https://docs.devdiggers.com/advanced-captcha/)
 * [DevDiggers CAPTCHA Pro](https://devdiggers.com/product/woocommerce-advanced-captcha/)
 * [Support forum](https://wordpress.org/support/plugin/devdiggers-captcha/)
@@ -233,7 +233,7 @@ The built-in CAPTCHA works entirely on your server. The services below are used 
 
 * What it is used for: Showing the Turnstile challenge and checking the result.
 * When data is sent: The visitor's browser loads the Turnstile script from challenges.cloudflare.com on pages with a protected form. When the form is submitted, your server sends the challenge token, your secret key and the visitor's IP address to Cloudflare to verify it.
-* Provided by Cloudflare, Inc.: [Terms](https://www.cloudflare.com/website-terms/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+* Provided by Cloudflare, Inc.: [Terms](https://www.cloudflare.com/website-terms/), [Privacy Policy](https://www.cloudflare.com/turnstile-privacy-policy/).
 
 **Google reCAPTCHA**
 
