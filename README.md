@@ -4,7 +4,7 @@ Spam protection for WordPress and WooCommerce forms: a no-keys built-in CAPTCHA,
 
 * **Slug / text domain:** `devdiggers-captcha`
 * **Version:** 1.0.0
-* **Live Demo:** https://demo.devdiggers.com/woocommerce-advanced-captcha-free/
+* **Live Demo:** https://demo.devdiggers.com/advanced-captcha-free/
 * **Pro:** https://devdiggers.com/product/woocommerce-advanced-captcha/
 * **License:** GPLv3 or later
 
